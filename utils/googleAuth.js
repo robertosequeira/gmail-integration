@@ -1,6 +1,10 @@
 const { google } = require('googleapis');
 const { loadTokens, saveTokens } = require('./tokenStorage');
 
+// ============================================================================
+// Foundation: OAuth2 Client Creation
+// ============================================================================
+
 /**
  * Creates a new OAuth2 client instance
  * @returns {google.auth.OAuth2Client} OAuth2 client
@@ -12,6 +16,34 @@ function createOAuth2Client() {
     process.env.GOOGLE_REDIRECT_URI
   );
 }
+
+// ============================================================================
+// OAuth Flow: Authorization
+// ============================================================================
+
+/**
+ * Generates the OAuth2 authorization URL
+ * @param {Object} options - Optional configuration
+ * @param {string[]} options.scopes - Array of OAuth scopes (default: gmail.readonly)
+ * @param {boolean} options.promptConsent - Force consent prompt (default: true)
+ * @returns {string} Authorization URL
+ */
+function generateAuthUrl(options = {}) {
+  const oauth2Client = createOAuth2Client();
+  const scopes = options.scopes || [
+    'https://www.googleapis.com/auth/gmail.readonly'
+  ];
+
+  return oauth2Client.generateAuthUrl({
+    access_type: 'offline', // CRITICAL: This ensures you get a refresh_token
+    prompt: options.promptConsent !== false ? 'consent' : undefined, // Forces refresh_token on every re-auth for testing
+    scope: scopes,
+  });
+}
+
+// ============================================================================
+// Token Management: Authentication & Validation
+// ============================================================================
 
 /**
  * Gets an authenticated OAuth2 client with tokens loaded and refreshed if needed
@@ -41,16 +73,6 @@ async function getAuthenticatedClient() {
   }
 
   return oauth2Client;
-}
-
-/**
- * Gets an authenticated Gmail API client
- * @returns {Promise<gmail_v1.Gmail>} Authenticated Gmail API client
- * @throws {Error} If no tokens are found
- */
-async function getGmailClient() {
-  const auth = await getAuthenticatedClient();
-  return google.gmail({ version: 'v1', auth });
 }
 
 /**
@@ -95,24 +117,18 @@ async function areTokensValid() {
   }
 }
 
-/**
- * Generates the OAuth2 authorization URL
- * @param {Object} options - Optional configuration
- * @param {string[]} options.scopes - Array of OAuth scopes (default: gmail.readonly)
- * @param {boolean} options.promptConsent - Force consent prompt (default: true)
- * @returns {string} Authorization URL
- */
-function generateAuthUrl(options = {}) {
-  const oauth2Client = createOAuth2Client();
-  const scopes = options.scopes || [
-    'https://www.googleapis.com/auth/gmail.readonly'
-  ];
+// ============================================================================
+// High-Level API Clients
+// ============================================================================
 
-  return oauth2Client.generateAuthUrl({
-    access_type: 'offline', // CRITICAL: This ensures you get a refresh_token
-    prompt: options.promptConsent !== false ? 'consent' : undefined, // Forces refresh_token on every re-auth for testing
-    scope: scopes,
-  });
+/**
+ * Gets an authenticated Gmail API client
+ * @returns {Promise<gmail_v1.Gmail>} Authenticated Gmail API client
+ * @throws {Error} If no tokens are found
+ */
+async function getGmailClient() {
+  const auth = await getAuthenticatedClient();
+  return google.gmail({ version: 'v1', auth });
 }
 
 module.exports = {
