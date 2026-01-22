@@ -53,9 +53,9 @@ function generateAuthUrl(options = {}) {
 async function getAuthenticatedClient() {
   // Load stored tokens
   const tokens = loadTokens();
-  
+
   if (!tokens) {
-    throw new Error('No tokens found. Please authenticate first at /auth/google');
+    throw new Error('No tokens found. Please visit Google Authentication module to authenticate.');
   }
 
   // Create OAuth2 client
@@ -82,7 +82,7 @@ async function getAuthenticatedClient() {
 async function areTokensValid() {
   try {
     const tokens = loadTokens();
-    
+
     // No tokens at all
     if (!tokens) {
       return false;

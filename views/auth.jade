@@ -1,0 +1,16 @@
+extends layout
+
+block content
+  div.auth-callback
+    if error
+      .error-message
+        h2 ✗ Authentication Failed
+        p= error
+        if details
+          p.details= details
+        a.button(href='/auth/google') Try Again →
+    else
+      .success-message
+        h2 ✓ Authentication Successful!
+        p Tokens have been saved successfully. You can now access your Gmail data.
+        a.button(href='/gmail') View Latest Email →

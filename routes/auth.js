@@ -8,22 +8,23 @@ router.get('/', (req, res) => {
 });
 
 router.get('/google', async (req, res) => {
+  const url = generateAuthUrl();
+
   try {
     // Check if valid credentials already exist
     const tokensValid = await areTokensValid();
-    
+
     if (tokensValid) {
       // Credentials are valid, redirect to gmail route instead
       return res.redirect('/gmail');
     }
 
     // No valid credentials, proceed with OAuth flow
-    const url = generateAuthUrl();
     res.redirect(url);
   } catch (error) {
     console.error('Error validating credentials:', error);
+
     // On error, proceed with OAuth flow as fallback
-    const url = generateAuthUrl();
     res.redirect(url);
   }
 });
@@ -40,10 +41,16 @@ router.get('/google/callback', async (req, res) => {
     saveTokens(tokens);
     console.log('Successfully captured and saved tokens');
 
-    res.send('Authentication successful! Tokens saved. You can close this tab.');
+    res.render('auth', {
+      title: 'Authentication Successful'
+    });
   } catch (error) {
     console.error('Error retrieving access token', error);
-    res.status(500).send('Authentication failed');
+    res.status(500).render('auth', {
+      title: 'Authentication Failed',
+      error: 'Failed to retrieve access token',
+      details: error.message
+    });
   }
 });
 
