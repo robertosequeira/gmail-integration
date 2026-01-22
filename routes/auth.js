@@ -1,25 +1,31 @@
 var express = require('express');
 const { saveTokens } = require('../utils/tokenStorage');
-const { createOAuth2Client } = require('../utils/googleAuth');
+const { createOAuth2Client, areTokensValid, generateAuthUrl } = require('../utils/googleAuth');
 var router = express.Router();
 
 router.get('/', (req, res) => {
   res.send('this is the auth route');
 });
 
-router.get('/google', (req, res) => {
-  const oauth2Client = createOAuth2Client();
-  const scopes = [
-    'https://www.googleapis.com/auth/gmail.readonly'
-  ];
+router.get('/google', async (req, res) => {
+  try {
+    // Check if valid credentials already exist
+    const tokensValid = await areTokensValid();
+    
+    if (tokensValid) {
+      // Credentials are valid, redirect to gmail route instead
+      return res.redirect('/gmail');
+    }
 
-  const url = oauth2Client.generateAuthUrl({
-    access_type: 'offline', // CRITICAL: This ensures you get a refresh_token
-    prompt: 'consent',      // Forces refresh_token on every re-auth for testing
-    scope: scopes,
-  });
-
-  res.redirect(url);
+    // No valid credentials, proceed with OAuth flow
+    const url = generateAuthUrl();
+    res.redirect(url);
+  } catch (error) {
+    console.error('Error validating credentials:', error);
+    // On error, proceed with OAuth flow as fallback
+    const url = generateAuthUrl();
+    res.redirect(url);
+  }
 });
 
 // 2. The Callback: Exchange code for tokens
