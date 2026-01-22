@@ -21,6 +21,12 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Make current path available to all views
+app.use(function(req, res, next) {
+  res.locals.currentPath = req.path;
+  next();
+});
+
 app.use('/', indexRouter);
 app.use('/auth', authRouter);
 app.use('/gmail', gmailRouter);
