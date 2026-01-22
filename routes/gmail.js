@@ -46,26 +46,26 @@ router.get('/', async function(req, res, next) {
       snippet: message.snippet || 'No preview available'
     };
 
-    res.render('gmail', { 
-      title: 'Gmail Integration',
-      email: emailInfo 
+    res.render('gmail', {
+      title: 'Gmail Integration - Latest Email',
+      email: emailInfo
     });
 
   } catch (error) {
     console.error('Error retrieving email:', error);
-    
+
     // Handle authentication errors specifically
     if (error.message.includes('No tokens found')) {
-      return res.status(401).render('gmail', { 
-        title: 'Gmail Integration',
-        error: error.message 
+      return res.status(401).render('gmail', {
+        title: 'Gmail Integration - Error retrieving email',
+        error: error.message
       });
     }
-    
-    res.status(500).render('gmail', { 
-      title: 'Gmail Integration',
+
+    res.status(500).render('gmail', {
+      title: 'Gmail Integration - Error retrieving email',
       error: 'Failed to retrieve email',
-      details: error.message 
+      details: error.message
     });
   }
 });
