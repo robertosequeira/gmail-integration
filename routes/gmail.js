@@ -1,6 +1,6 @@
 var express = require('express');
 const { google } = require('googleapis');
-const { loadTokens } = require('../utils/tokenStorage');
+const { loadTokens, saveTokens } = require('../utils/tokenStorage');
 var router = express.Router();
 
 /* GET gmail route */
@@ -30,6 +30,8 @@ router.get('/', async function(req, res, next) {
     if (tokens.expiry_date && Date.now() >= tokens.expiry_date) {
       const { credentials } = await oauth2Client.refreshAccessToken();
       oauth2Client.setCredentials(credentials);
+      // Save the refreshed tokens
+      saveTokens(credentials);
     }
 
     // Get Gmail API client
