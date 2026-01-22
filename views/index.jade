@@ -5,11 +5,21 @@ block content
 
   h2 Routes available
 
-  h3 Authentication
+  b Authentication
   ul
     li <code>/auth/google</code>: Start the authentication process by redirecting to Google's OAuth 2.0 server and then displaying the concent screen.
     li <code>/auth/google/callback</code>: Callback after authentication, where the tokens are saved to a file.
 
-  h3 Gmail Integration
+  b Gmail Integration
   ul
     li <code>/gmail</code>: Uses the tokens saved in the file to get the latest email from your Gmail account and displays it on the page.
+
+  h2 Workflow
+
+  p The workflow is as follows:
+  ul
+    li Go to the <strong>Google Authentication</strong> option in the navigation bar to start the authentication process.
+    li You are redirected to the Google's OAuth 2.0 server and gets the consent screen.
+    li After you grant permission, Google redirects back to the application with a code.
+    li The application uses the code to get the tokens and saves them to the <code>tokens.json</code> file.
+    li You are redirected to the <strong>Gmail Integration</strong> page where the latest email from your Gmail account is displayed.
