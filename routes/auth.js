@@ -1,18 +1,14 @@
 var express = require('express');
-const { google } = require('googleapis');
-const { saveTokens, loadTokens } = require('../utils/tokenStorage');
+const { saveTokens } = require('../utils/tokenStorage');
+const { createOAuth2Client } = require('../utils/googleAuth');
 var router = express.Router();
-const oauth2Client = new google.auth.OAuth2(
-  process.env.GOOGLE_CLIENT_ID,
-  process.env.GOOGLE_CLIENT_SECRET,
-  process.env.GOOGLE_REDIRECT_URI // e.g., http://localhost:3000/auth/google/callback
-);
 
 router.get('/', (req, res) => {
   res.send('this is the auth route');
 });
 
 router.get('/google', (req, res) => {
+  const oauth2Client = createOAuth2Client();
   const scopes = [
     'https://www.googleapis.com/auth/gmail.readonly'
   ];
@@ -31,6 +27,7 @@ router.get('/google/callback', async (req, res) => {
   const { code } = req.query;
 
   try {
+    const oauth2Client = createOAuth2Client();
     const { tokens } = await oauth2Client.getToken(code);
 
     // Save tokens to file

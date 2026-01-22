@@ -1,41 +1,12 @@
 var express = require('express');
-const { google } = require('googleapis');
-const { loadTokens, saveTokens } = require('../utils/tokenStorage');
+const { getGmailClient } = require('../utils/googleAuth');
 var router = express.Router();
 
 /* GET gmail route */
 router.get('/', async function(req, res, next) {
   try {
-    // Load stored tokens
-    const tokens = loadTokens();
-    
-    if (!tokens) {
-      return res.status(401).render('gmail', { 
-        title: 'Gmail Integration',
-        error: 'No tokens found. Please authenticate first at /auth/google' 
-      });
-    }
-
-    // Set up OAuth2 client
-    const oauth2Client = new google.auth.OAuth2(
-      process.env.GOOGLE_CLIENT_ID,
-      process.env.GOOGLE_CLIENT_SECRET,
-      process.env.GOOGLE_REDIRECT_URI
-    );
-
-    // Set credentials
-    oauth2Client.setCredentials(tokens);
-
-    // Refresh token if needed
-    if (tokens.expiry_date && Date.now() >= tokens.expiry_date) {
-      const { credentials } = await oauth2Client.refreshAccessToken();
-      oauth2Client.setCredentials(credentials);
-      // Save the refreshed tokens
-      saveTokens(credentials);
-    }
-
-    // Get Gmail API client
-    const gmail = google.gmail({ version: 'v1', auth: oauth2Client });
+    // Get authenticated Gmail API client
+    const gmail = await getGmailClient();
 
     // Get list of messages (latest first)
     const messagesResponse = await gmail.users.messages.list({
@@ -82,6 +53,15 @@ router.get('/', async function(req, res, next) {
 
   } catch (error) {
     console.error('Error retrieving email:', error);
+    
+    // Handle authentication errors specifically
+    if (error.message.includes('No tokens found')) {
+      return res.status(401).render('gmail', { 
+        title: 'Gmail Integration',
+        error: error.message 
+      });
+    }
+    
     res.status(500).render('gmail', { 
       title: 'Gmail Integration',
       error: 'Failed to retrieve email',
