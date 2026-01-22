@@ -2,4 +2,14 @@ extends layout
 
 block content
   h1= title
-  p Welcome to #{title}
+
+  h2 Routes available
+
+  h3 Authentication
+  ul
+    li <code>/auth/google</code>: Start the authentication process by redirecting to Google's OAuth 2.0 server and then displaying the concent screen.
+    li <code>/auth/google/callback</code>: Callback after authentication, where the tokens are saved to a file.
+
+  h3 Gmail Integration
+  ul
+    li <code>/gmail</code>: Uses the tokens saved in the file to get the latest email from your Gmail account and displays it on the page.
