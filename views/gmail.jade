@@ -1,0 +1,28 @@
+extends layout
+
+block content
+  h1 Gmail Integration
+  if error
+    .error
+      p= error
+      if details
+        p.details= details
+  else if email
+    .email-details
+      h2 Latest Email
+      .email-field
+        strong From: 
+        span= email.from
+      .email-field
+        strong To: 
+        span= email.to
+      .email-field
+        strong Subject: 
+        span= email.subject
+      .email-field
+        strong Date: 
+        span= email.date
+      .email-snippet
+        p= email.snippet
+  else
+    p No emails found
